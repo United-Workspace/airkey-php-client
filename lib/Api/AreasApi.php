@@ -407,9 +407,11 @@ class AreasApi
 
         $operationHost = $this->config->getHost();
         $query = ObjectSerializer::buildQuery($queryParams);
+        // support (constant) query string in the path, e.g. "/index.php?action=list"
+        $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
         return new Request(
             'GET',
-            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
             $headers,
             $httpBody
         );
@@ -724,9 +726,11 @@ class AreasApi
 
         $operationHost = $this->config->getHost();
         $query = ObjectSerializer::buildQuery($queryParams);
+        // support (constant) query string in the path, e.g. "/index.php?action=list"
+        $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
         return new Request(
             'GET',
-            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
             $headers,
             $httpBody
         );
@@ -779,6 +783,14 @@ class AreasApi
         RequestInterface $request,
         ResponseInterface $response
     ): array {
+        // HTTP 204: No Content
+        if ($response->getStatusCode() === 204) {
+            return [
+                null,
+                $response->getStatusCode(),
+                $response->getHeaders()
+            ];
+        }
         if ($dataType === '\SplFileObject') {
             $content = $response->getBody(); //stream goes to serializer
         } else {
